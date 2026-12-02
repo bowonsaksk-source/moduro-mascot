@@ -1,0 +1,202 @@
+<title>Modu Pixel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<style>
+/* Layout: a single dark terminal world. A live terminal window up top, then sprite sheet, sizes and how to run it in a real terminal. */
+:root {
+  --bg: #0B0D12; --panel: #12161F; --term: #0E1116; --line: #262D3B; --text: #E8ECF2; --muted: #9AA3B5;
+  --lime: #B6F23A; --indigo: #5B6CFF; --indigo-soft: #8E9BFF;
+  --mono: "JetBrains Mono", "Noto Sans Thai", ui-monospace, monospace;
+  --display: "Space Grotesk", "Noto Sans Thai", system-ui, sans-serif;
+  --sans: "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--sans); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { padding-block: 48px; border-top: 1px solid var(--line); }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h2 { font-size: 28px; line-height: 34px; }
+p { margin: 0; }
+.eyebrow { font: 500 13px/18px var(--mono); letter-spacing: .06em; color: var(--lime); }
+.muted { color: var(--muted); }
+.sec-head { display: grid; gap: 8px; max-width: 660px; margin-bottom: 24px; }
+.sec-head p:not(.eyebrow) { color: var(--muted); }
+svg { display: block; }
+
+header { padding-block: 40px 48px; }
+.intro { display: grid; gap: 12px; max-width: 720px; margin-bottom: 28px; }
+header h1 { font-size: clamp(36px, 6vw, 56px); line-height: 1.05; letter-spacing: -.03em; }
+.lede { color: var(--muted); font-size: 17px; line-height: 27px; }
+
+.term { background: var(--term); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.bar i { width: 11px; height: 11px; border-radius: 50%; background: #3A4150; }
+.bar span { margin-left: 8px; font: 13px var(--mono); color: var(--muted); }
+.screen { padding: 18px; font: 14px/1.65 var(--mono); min-height: 430px; overflow-x: auto; }
+.welcome { display: flex; gap: 18px; align-items: center; border: 1px solid var(--indigo); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.welcome .who b { color: var(--lime); }
+.welcome .who div { color: var(--muted); }
+.row { display: flex; gap: 10px; align-items: flex-start; min-height: 1.65em; }
+.prompt { color: var(--indigo-soft); }
+.ok { color: var(--lime); }
+.dim { color: var(--muted); }
+.status { display: flex; gap: 12px; align-items: center; margin: 6px 0; }
+.caret { display: inline-block; width: .6em; height: 1.1em; background: var(--text); vertical-align: -0.2em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 760px) { .sheet { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.sheet figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px 10px; display: grid; gap: 8px; justify-items: center; min-width: 0; }
+.sheet svg { width: 100%; height: auto; max-width: 120px; }
+.sheet figcaption { font: 13px var(--mono); color: var(--muted); text-align: center; }
+.sheet figcaption b { display: block; color: var(--text); font-family: var(--sans); font-size: 14px; }
+
+.sizes { display: flex; gap: 28px; align-items: flex-end; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+.sizes figure { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.sizes figcaption { font: 12px var(--mono); color: var(--muted); }
+
+.cli { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .cli { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+pre.code { margin: 0; background: var(--term); border: 1px solid var(--line); border-radius: 12px; padding: 16px; font: 14px/1.7 var(--mono); overflow-x: auto; color: var(--text); }
+pre.code .c { color: var(--muted); }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.notes li { display: grid; gap: 2px; }
+.notes span { color: var(--muted); }
+footer { padding-block: 28px 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer code { font-family: var(--mono); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="intro">
+      <p class="eyebrow">// modu pixel</p>
+      <h1>Modu ในโลกเทอร์มินัล</h1>
+      <p class="lede">Modu Hoodie ในแบบพิกเซล 8 บิต ใช้กับเครื่องมือฝั่งนักพัฒนาแบบเดียวกับที่ Claude Code มีตัวละครพิกเซลในเทอร์มินัล สีหน้าบนจอเปลี่ยนตามสถานะงาน และพิมพ์ออกในเทอร์มินัลจริงได้</p>
+    </div>
+    <div class="term" aria-label="ตัวอย่างหน้าจอเทอร์มินัลของ Modu">
+      <div class="bar"><i></i><i></i><i></i><span>~/shop-stock — modu</span></div>
+      <div class="screen">
+        <div class="welcome">
+          <div id="heroSprite" style="width:96px"></div>
+          <div class="who"><b>modu</b> v0.1<div>ผู้ช่วยต่อโมดูลของ Moduro</div><div>พิมพ์สิ่งที่อยากให้ช่วย หรือ /help</div></div>
+        </div>
+        <div id="log"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">// expressions</p>
+      <h2>6 สีหน้าบนจอพิกเซล</h2>
+      <p>วาดบนตาราง 24 × 26 ช่อง ใช้สีจากแบรนด์ทั้งหมด ฮู้ดสีคราม จอสีหมึก ตาและเสาอากาศสี Volt lime</p>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">// sizes</p>
+      <h2>ชัดทุกขนาด</h2>
+      <p>ขยายเป็นจำนวนเท่าของพิกเซลจึงคมเสมอ เล็กสุด 24 px ใช้เป็น favicon หรือไอคอนในแถบเครื่องมือได้</p>
+    </div>
+    <div class="sizes" id="sizes"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap cli">
+    <div>
+      <div class="sec-head">
+        <p class="eyebrow">// in a real terminal</p>
+        <h2>พิมพ์ Modu ในเทอร์มินัลจริง</h2>
+        <p>สคริปต์ใน repo วาด Modu ด้วยตัวอักษรครึ่งบล็อกและสีแบบ truecolor ใช้ได้กับเทอร์มินัลส่วนใหญ่ เช่น iTerm2, Windows Terminal และ VS Code</p>
+      </div>
+<pre class="code"><span class="c"># สีหน้าปกติ</span>
+node modu-pixel/print.js
+
+<span class="c"># สีหน้าอื่น</span>
+node modu-pixel/print.js think
+node modu-pixel/print.js joy
+node modu-pixel/print.js oops</pre>
+    </div>
+    <ul class="notes">
+      <li><h3>ใช้แบบไหนตอนไหน</h3><span>แบบพิกเซลสำหรับเทอร์มินัล CLI, favicon และเกม ส่วนแบบ 3D สำหรับเว็บไซต์ แชต และโซเชียล ทั้งสองแบบเป็น Modu Hoodie ตัวเดียวกัน</span></li>
+      <li><h3>สถานะตรงกับแบบ 3D</h3><span>ยิ้มตอนพร้อม จุดสามจุดตอนคิด ดีใจตอนเสร็จ และตา &gt;&lt; ตอนผิดพลาด</span></li>
+      <li><h3>เป็นตัวของ Moduro เอง</h3><span>ได้แรงบันดาลใจจากสไตล์มาสคอตพิกเซลในเทอร์มินัล แต่รูปทรง สี และรายละเอียดเป็นของ Modu ทั้งหมด</span></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">ตัวละครวาดด้วยโค้ดใน <code>modu-pixel/sprite.js</code> · ไฟล์ SVG อยู่ใน <code>modu-pixel/svg/</code></div>
+</footer>
+
+<script src="sprite.js"></script>
+<script>
+(function () {
+  var P = window.ModuPixel;
+  var NAMES = { happy: ['ยิ้ม', 'พร้อม'], think: ['กำลังคิด', 'ประมวลผล'], joy: ['ดีใจ', 'เสร็จแล้ว'], wink: ['ขยิบตา', 'ทิปส์'], oops: ['อุ๊ปส์', 'ผิดพลาด'], sleepy: ['พักอยู่', 'ออฟไลน์'] };
+
+  var sheet = document.getElementById('sheet');
+  P.expressions.forEach(function (e) {
+    var f = document.createElement('figure');
+    f.innerHTML = P.svg(e, 5) + '<figcaption><b>' + NAMES[e][0] + '</b>' + e + '</figcaption>';
+    sheet.appendChild(f);
+  });
+  var sizes = document.getElementById('sizes');
+  [[1, '24'], [2, '48'], [4, '96'], [8, '192']].forEach(function (z) {
+    var f = document.createElement('figure');
+    f.innerHTML = P.svg('happy', z[0]) + '<figcaption>×' + z[0] + '</figcaption>';
+    sizes.appendChild(f);
+  });
+
+  var hero = document.getElementById('heroSprite');
+  function face(e, frame) { hero.innerHTML = P.svg(e, 4, frame).replace(/width="\d+" height="\d+"/, 'width="100%"'); }
+  face('happy');
+
+  var log = document.getElementById('log');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function line(html, cls) { var d = document.createElement('div'); d.className = 'row ' + (cls || ''); d.innerHTML = html; log.appendChild(d); return d; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? 0 : ms); }); }
+  async function type(el, text) { for (var i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(38); } }
+
+  async function run() {
+    log.innerHTML = '';
+    face('happy');
+    var p = line('<span class="prompt">&gt;</span><span class="t"></span><span class="caret"></span>');
+    await wait(600);
+    await type(p.querySelector('.t'), ' เชื่อม LINE OA เข้ากับระบบสต็อกให้หน่อย');
+    p.querySelector('.caret').remove();
+    await wait(300);
+    var st = line('<span class="ok">▸</span><span class="s">กำลังหาโมดูลที่ต่อกันได้</span><span class="dim"></span>');
+    var dots = st.querySelector('.dim');
+    for (var f = 0; f < 14; f++) { face('think', f); dots.textContent = ' ' + '.'.repeat(f % 4) + '  (' + (f * 0.3).toFixed(1) + 's)'; await wait(300); }
+    st.querySelector('.s').textContent = 'เจอ 2 โมดูล';
+    dots.textContent = '';
+    line('<span class="dim">  ├─</span> LINE Messaging   <span class="ok">✓ เชื่อมแล้ว</span>');
+    await wait(500);
+    line('<span class="dim">  └─</span> Stock Sync       <span class="ok">✓ ตั้งรอบทุก 5 นาที</span>');
+    await wait(500);
+    face('joy');
+    line('<span class="ok">▸</span>เสร็จแล้ว ยอดสต็อกจะส่งเข้า LINE OA ทุก 5 นาที');
+    await wait(2600);
+    face('wink');
+    line('<span class="dim">  ทิป: พิมพ์ /schedule เพื่อเปลี่ยนรอบเวลา</span>');
+    await wait(3000);
+    var p2 = line('<span class="prompt">&gt;</span><span class="t"></span><span class="caret"></span>');
+    face('happy');
+    await wait(2500);
+    if (!reduce) run();
+  }
+  run();
+})();
+</script>
