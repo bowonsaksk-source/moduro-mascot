@@ -7,7 +7,7 @@ const path = require('path');
 const repo = path.join(__dirname, '..');
 const threeFile = path.join(repo, 'node_modules', 'three', 'build', 'three.module.min.js');
 const out = path.join(repo, 'visor3d', 'renders');
-const variants = process.argv.slice(2).length ? process.argv.slice(2) : ['classic', 'hover', 'hoodie'];
+const variants = process.argv.slice(2).length ? process.argv.slice(2) : ['classic', 'hover', 'hoodie', 'puffer', 'wheel', 'jet'];
 const expressions = ['happy', 'joy', 'think', 'focus', 'surprised', 'wink', 'sleepy', 'oops'];
 
 (async () => {

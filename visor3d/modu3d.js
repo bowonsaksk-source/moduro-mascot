@@ -9,7 +9,7 @@
 // crop:       'full' | 'head'
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 
-export const VARIANTS = ['classic', 'hover', 'hoodie'];
+export const VARIANTS = ['classic', 'hover', 'hoodie', 'puffer', 'wheel', 'jet'];
 export const EXPRESSIONS = ['happy', 'joy', 'think', 'focus', 'surprised', 'wink', 'sleepy', 'oops'];
 const POSE = { happy: 'wave', wink: 'wave', joy: 'cheer' };
 const LIME = '#B6F23A', INDIGO = '#5B6CFF', CORAL = '#FF7A8A';
@@ -206,7 +206,7 @@ function mesh(geo, mat, x = 0, y = 0, z = 0) {
 
 /* ---------- the character ---------- */
 function buildModel(variant, M) {
-  const hover = variant === 'hover', hoodie = variant === 'hoodie';
+  const hover = variant === 'hover', hoodie = variant === 'hoodie', puffer = variant === 'puffer', wheel = variant === 'wheel', jet = variant === 'jet';
   const root = new THREE.Group(), bob = new THREE.Group(), head = new THREE.Group(), body = new THREE.Group();
   root.add(bob); bob.add(body); bob.add(head);
   const parts = { root, bob, head, body, arms: [], hands: [], clips: [] };
@@ -267,6 +267,21 @@ function buildModel(variant, M) {
     body.add(hem);
     body.add(mesh(blob(0.52, 0.18, 0.08, 0.45, 0.5), hoodDark, 0, by - 0.28, 0.6));
     chestFront = 0.66;
+  } else if (puffer) {
+    const puff = new THREE.MeshPhysicalMaterial({ color: INDIGO, roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.15 });
+    parts.puff = puff;
+    body.add(mesh(blob(0.72, 0.62, 0.58, 0.6, 0.7), puff, 0, by - 0.02, 0));
+    [[0.3, 0.6], [-0.06, 0.66], [-0.42, 0.56]].forEach(([dy, R]) => {
+      const ring = mesh(new THREE.TorusGeometry(R, 0.2, 20, 56), puff, 0, by + dy, 0);
+      ring.rotation.x = Math.PI / 2; ring.scale.set(1, 0.84, 1);
+      body.add(ring);
+    });
+    const collar = mesh(new THREE.TorusGeometry(0.46, 0.13, 16, 48), M.white, 0, by + 0.58, 0);
+    collar.rotation.x = Math.PI / 2; collar.scale.set(1, 0.86, 1);
+    body.add(collar);
+    body.add(mesh(new THREE.CapsuleGeometry(0.025, 0.7, 4, 8), M.lime, 0, by - 0.04, 0.84));
+    body.add(mesh(blob(0.05, 0.08, 0.03, 0.4, 0.4), M.lime, 0, by + 0.36, 0.88));
+    chestFront = 0.84;
   } else {
     body.add(mesh(blob(0.8, 0.42, 0.62, 0.55, 0.62), M.indigo, 0, by + 0.2, 0));
     body.add(mesh(new THREE.CylinderGeometry(0.5, 0.46, 0.16, 40), M.gray, 0, by - 0.2, 0));
@@ -275,8 +290,8 @@ function buildModel(variant, M) {
     body.add(mesh(blob(0.36, 0.22, 0.06, 0.35, 0.4), M.ink, 0, by + 0.24, 0.58));
     for (let i = 0; i < 3; i++) body.add(mesh(new THREE.CapsuleGeometry(0.022, 0.05, 4, 8), M.glow, -0.1 + i * 0.1, by + 0.1, 0.645).rotateZ(Math.PI / 2));
     // backpack module with lime vents
-    body.add(mesh(blob(0.48, 0.38, 0.16, 0.4, 0.45), M.white, 0, by + 0.18, -0.62));
-    for (const s of [-1, 1]) {
+    if (!jet) body.add(mesh(blob(0.48, 0.38, 0.16, 0.4, 0.45), M.white, 0, by + 0.18, -0.62));
+    if (!jet) for (const s of [-1, 1]) {
       const vent = mesh(new THREE.CapsuleGeometry(0.03, 0.34, 4, 8), M.glow, s * 0.14, by + 0.18, -0.79);
       body.add(vent);
     }
@@ -285,7 +300,7 @@ function buildModel(variant, M) {
   const logo = new THREE.Group();
   const cube = (mat, x, y, z) => logo.add(mesh(blob(0.07, 0.07, 0.06, 0.3, 0.3, 24, 18), mat, x, y, z));
   cube(M.white, -0.1, -0.1, 0); cube(M.indigo, 0, 0, 0.025); cube(M.lime, 0.1, 0.1, 0.05);
-  logo.position.set(0, hoodie ? by + 0.14 : by + 0.27, chestFront + 0.02);
+  logo.position.set(puffer ? 0.34 : 0, hoodie ? by + 0.14 : puffer ? by + 0.2 : by + 0.27, chestFront + (puffer ? -0.05 : 0.02));
   body.add(logo);
 
   const mitt = (x, y, z) => {
@@ -299,13 +314,16 @@ function buildModel(variant, M) {
 
   if (!hover) {
     for (const s of [-1, 1]) {
-      if (!hoodie) {
+      if (!hoodie && !puffer) {
         body.add(mesh(blob(0.2, 0.2, 0.22, 0.4, 0.45), M.white, s * 0.8, by + 0.36, 0.02));
         body.add(mesh(new THREE.CapsuleGeometry(0.02, 0.12, 4, 8), M.glow, s * 1.0, by + 0.36, 0.02));
       }
       const arm = new THREE.Group();
-      arm.position.set(s * (hoodie ? 0.8 : 0.86), by + 0.34, 0.02);
-      if (hoodie) {
+      arm.position.set(s * (hoodie ? 0.8 : puffer ? 0.84 : 0.86), by + (puffer ? 0.3 : 0.34), 0.02);
+      if (puffer) {
+        [-0.14, -0.33, -0.52].forEach(y => arm.add(mesh(new THREE.SphereGeometry(0.16, 24, 16), parts.puff, 0, y, 0)));
+        arm.add(mitt(0, -0.76, 0));
+      } else if (hoodie) {
         arm.add(mesh(new THREE.CapsuleGeometry(0.16, 0.4, 6, 16), hoodMat, 0, -0.3, 0));
         arm.add(mesh(new THREE.TorusGeometry(0.15, 0.05, 10, 32), hoodDark, 0, -0.6, 0).rotateX(Math.PI / 2));
         arm.add(mitt(0, -0.8, 0));
@@ -318,12 +336,41 @@ function buildModel(variant, M) {
       body.add(arm);
       parts.arms.push(arm);
     }
-    for (const s of [-1, 1]) {
-      body.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 20), M.gray, s * 0.3, by - 0.66, 0));
-      body.add(mesh(blob(0.25, 0.15, 0.33, 0.45, 0.55), M.indigo, s * 0.32, by - 0.84, 0.07));
-      body.add(mesh(blob(0.26, 0.05, 0.34, 0.4, 0.5), M.lime, s * 0.32, by - 0.97, 0.07));
+    if (wheel) {
+      for (const s of [-1, 1]) body.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.62, 12), M.gray, s * 0.24, by - 0.82, 0));
+      const w = new THREE.Group();
+      w.position.set(0, by - 1.06, 0);
+      const tire = mesh(new THREE.TorusGeometry(0.38, 0.15, 20, 56), M.ink);
+      tire.rotation.y = Math.PI / 2;
+      const hub = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 32), M.lime);
+      hub.rotation.z = Math.PI / 2;
+      const axle = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.56, 16), M.gray);
+      axle.rotation.z = Math.PI / 2;
+      for (let i = 0; i < 4; i++) { const sp = mesh(new THREE.BoxGeometry(0.04, 0.5, 0.06), M.white); sp.rotation.x = i * Math.PI / 4; w.add(sp); }
+      w.add(tire, hub, axle);
+      body.add(w);
+      parts.wheel = w;
+      parts.groundY = by - 1.59;
+    } else if (jet) {
+      for (const s of [-1, 1]) {
+        body.add(mesh(new THREE.CapsuleGeometry(0.15, 0.42, 8, 20), M.white, s * 0.62, by + 0.1, -0.42));
+        body.add(mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.12, 20), M.gray, s * 0.62, by - 0.26, -0.42));
+        const flame = mesh(new THREE.ConeGeometry(0.12, 0.46, 20), M.glow, s * 0.62, by - 0.56, -0.42);
+        flame.rotation.x = Math.PI; flame.castShadow = false;
+        body.add(flame);
+        (parts.flames = parts.flames || []).push(flame);
+      }
+      body.add(mesh(blob(0.7, 0.3, 0.16, 0.4, 0.45), M.white, 0, by + 0.12, -0.5));
+      body.add(mesh(new THREE.CapsuleGeometry(0.03, 0.5, 4, 8), M.glow, 0, by + 0.12, -0.67).rotateZ(Math.PI / 2));
+      parts.groundY = by - 1.65;
+    } else {
+      for (const s of [-1, 1]) {
+        body.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 20), M.gray, s * 0.3, by - 0.66, 0));
+        body.add(mesh(blob(0.25, 0.15, 0.33, 0.45, 0.55), M.indigo, s * 0.32, by - 0.84, 0.07));
+        body.add(mesh(blob(0.26, 0.05, 0.34, 0.4, 0.5), M.lime, s * 0.32, by - 0.97, 0.07));
+      }
+      parts.groundY = by - 1.02;
     }
-    parts.groundY = by - 1.02;
   } else {
     body.add(mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.22, 32), M.gray, 0, by - 0.68, 0));
     for (const s of [-1, 1]) {
@@ -347,7 +394,9 @@ function buildModel(variant, M) {
 
   parts.update = (t, s) => {
     const pose = s.pose;
-    bob.position.y = hover ? Math.sin(t * 1.8) * 0.1 : Math.sin(t * 2.2) * 0.02;
+    bob.position.y = hover || jet ? Math.sin(t * 1.8) * 0.1 : Math.sin(t * 2.2) * 0.02;
+    if (parts.wheel) parts.wheel.rotation.x = t * 1.2;
+    if (parts.flames) parts.flames.forEach((f, i) => f.scale.set(1, 0.85 + 0.25 * Math.abs(Math.sin(t * 13 + i * 2)), 1));
     if (parts.arms.length) {
       const [L, R] = parts.arms;
       const base = pose === 'cheer' ? [-2.4, 2.4] : pose === 'wave' ? [-0.3, 2.2] : [-0.3, 0.3];
@@ -449,7 +498,7 @@ export function createViewer(canvas, opts = {}) {
     m.root.visible = true;
     ground.position.y = m.groundY;
     ao.position.y = m.groundY + 0.004;
-    const floating = state.variant === 'hover';
+    const floating = state.variant === 'hover' || state.variant === 'jet';
     ao.scale.setScalar(floating ? 0.7 : 1);
     ao.material.opacity = floating ? 0.55 : 1;
     ground.material.opacity = floating ? 0.07 : 0.16;
