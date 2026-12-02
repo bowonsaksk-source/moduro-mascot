@@ -255,46 +255,93 @@ function buildModel(variant, M) {
   ant.add(mesh(blob(0.17, 0.17, 0.17, 0.35, 0.35), M.tip, 0, 0.5, 0));
   head.add(ant);
 
-  // body
+  // body: built from stacked modules (chest, waist joint, hips), with shoulder pods, jointed arms, boots and a backpack
   const by = hover ? -1.52 : -1.58;
-  const dims = hover ? [0.74, 0.66, 0.62, 0.72, 0.75] : hoodie ? [0.88, 0.72, 0.68, 0.6, 0.72] : [0.8, 0.7, 0.66, 0.6, 0.7];
-  body.add(mesh(blob(...dims), hoodie ? new THREE.MeshPhysicalMaterial({ color: INDIGO, roughness: 0.62, clearcoat: 0.15 }) : M.indigo, 0, by, 0));
+  const hoodMat = new THREE.MeshPhysicalMaterial({ color: INDIGO, roughness: 0.62, clearcoat: 0.15 });
+  const hoodDark = new THREE.MeshPhysicalMaterial({ color: '#4252E0', roughness: 0.7, clearcoat: 0.1 });
+  let chestFront;
+  if (hoodie) {
+    body.add(mesh(blob(0.88, 0.62, 0.68, 0.6, 0.72), hoodMat, 0, by + 0.06, 0));
+    const hem = mesh(new THREE.TorusGeometry(0.66, 0.09, 14, 48), hoodDark, 0, by - 0.5, 0.02);
+    hem.rotation.x = Math.PI / 2; hem.scale.set(1, 0.82, 1);
+    body.add(hem);
+    body.add(mesh(blob(0.52, 0.18, 0.08, 0.45, 0.5), hoodDark, 0, by - 0.28, 0.6));
+    chestFront = 0.66;
+  } else {
+    body.add(mesh(blob(0.8, 0.42, 0.62, 0.55, 0.62), M.indigo, 0, by + 0.2, 0));
+    body.add(mesh(new THREE.CylinderGeometry(0.5, 0.46, 0.16, 40), M.gray, 0, by - 0.2, 0));
+    body.add(mesh(blob(hover ? 0.5 : 0.6, 0.24, 0.5, 0.55, 0.62), M.white, 0, by - 0.4, 0));
+    // chest screen panel with status lights
+    body.add(mesh(blob(0.36, 0.22, 0.06, 0.35, 0.4), M.ink, 0, by + 0.24, 0.58));
+    for (let i = 0; i < 3; i++) body.add(mesh(new THREE.CapsuleGeometry(0.022, 0.05, 4, 8), M.glow, -0.1 + i * 0.1, by + 0.1, 0.645).rotateZ(Math.PI / 2));
+    // backpack module with lime vents
+    body.add(mesh(blob(0.48, 0.38, 0.16, 0.4, 0.45), M.white, 0, by + 0.18, -0.62));
+    for (const s of [-1, 1]) {
+      const vent = mesh(new THREE.CapsuleGeometry(0.03, 0.34, 4, 8), M.glow, s * 0.14, by + 0.18, -0.79);
+      body.add(vent);
+    }
+    chestFront = 0.6;
+  }
   const logo = new THREE.Group();
-  const cube = (mat, x, y, z) => logo.add(mesh(blob(0.085, 0.085, 0.07, 0.3, 0.3, 24, 18), mat, x, y, z));
-  cube(M.white, -0.125, -0.125, 0); cube(M.ink, 0, 0, 0.03); cube(M.lime, 0.125, 0.125, 0.06);
-  logo.position.set(0, by + 0.1, dims[2] - 0.01);
+  const cube = (mat, x, y, z) => logo.add(mesh(blob(0.07, 0.07, 0.06, 0.3, 0.3, 24, 18), mat, x, y, z));
+  cube(M.white, -0.1, -0.1, 0); cube(M.indigo, 0, 0, 0.025); cube(M.lime, 0.1, 0.1, 0.05);
+  logo.position.set(0, hoodie ? by + 0.14 : by + 0.27, chestFront + 0.02);
   body.add(logo);
-  if (hoodie) body.add(mesh(blob(0.5, 0.17, 0.07, 0.45, 0.5), new THREE.MeshPhysicalMaterial({ color: '#4B5BEE', roughness: 0.6 }), 0, by - 0.3, dims[2] - 0.08));
+
+  const mitt = (x, y, z) => {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.add(mesh(blob(0.2, 0.21, 0.18, 0.45, 0.5), M.white));
+    g.add(mesh(blob(0.07, 0.09, 0.07, 0.5, 0.5), M.white, 0.02, 0.06, 0.17));
+    g.add(mesh(new THREE.TorusGeometry(0.15, 0.03, 10, 32), M.indigo, 0, 0.17, 0).rotateX(Math.PI / 2));
+    return g;
+  };
 
   if (!hover) {
     for (const s of [-1, 1]) {
+      if (!hoodie) {
+        body.add(mesh(blob(0.2, 0.2, 0.22, 0.4, 0.45), M.white, s * 0.8, by + 0.36, 0.02));
+        body.add(mesh(new THREE.CapsuleGeometry(0.02, 0.12, 4, 8), M.glow, s * 1.0, by + 0.36, 0.02));
+      }
       const arm = new THREE.Group();
-      arm.position.set(s * (dims[0] - 0.08), by + 0.3, 0.04);
-      const r = hoodie ? 0.15 : 0.125, len = 0.42;
-      arm.add(mesh(new THREE.CapsuleGeometry(r, len, 6, 16), hoodie ? new THREE.MeshPhysicalMaterial({ color: INDIGO, roughness: 0.62, clearcoat: 0.15 }) : M.indigo, 0, -(len / 2 + r * 0.3), 0));
-      arm.add(mesh(blob(0.19, 0.2, 0.17, 0.45, 0.5), M.white, 0, -(len + r + 0.1), 0));
+      arm.position.set(s * (hoodie ? 0.8 : 0.86), by + 0.34, 0.02);
+      if (hoodie) {
+        arm.add(mesh(new THREE.CapsuleGeometry(0.16, 0.4, 6, 16), hoodMat, 0, -0.3, 0));
+        arm.add(mesh(new THREE.TorusGeometry(0.15, 0.05, 10, 32), hoodDark, 0, -0.6, 0).rotateX(Math.PI / 2));
+        arm.add(mitt(0, -0.8, 0));
+      } else {
+        arm.add(mesh(new THREE.CapsuleGeometry(0.11, 0.18, 6, 16), M.indigo, 0, -0.17, 0));
+        arm.add(mesh(new THREE.SphereGeometry(0.1, 20, 14), M.gray, 0, -0.36, 0));
+        arm.add(mesh(new THREE.CapsuleGeometry(0.125, 0.14, 6, 16), M.white, 0, -0.52, 0));
+        arm.add(mitt(0, -0.76, 0));
+      }
       body.add(arm);
       parts.arms.push(arm);
     }
-    for (const s of [-1, 1]) body.add(mesh(blob(0.26, 0.15, 0.34, 0.45, 0.55), M.white, s * 0.36, by - 0.71, 0.1));
-    parts.groundY = by - 0.86;
-  } else {
     for (const s of [-1, 1]) {
-      const hand = mesh(blob(0.19, 0.2, 0.17, 0.45, 0.5), M.white, s * 1.08, by + 0.02, 0.12);
+      body.add(mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 20), M.gray, s * 0.3, by - 0.66, 0));
+      body.add(mesh(blob(0.25, 0.15, 0.33, 0.45, 0.55), M.indigo, s * 0.32, by - 0.84, 0.07));
+      body.add(mesh(blob(0.26, 0.05, 0.34, 0.4, 0.5), M.lime, s * 0.32, by - 0.97, 0.07));
+    }
+    parts.groundY = by - 1.02;
+  } else {
+    body.add(mesh(new THREE.CylinderGeometry(0.26, 0.18, 0.22, 32), M.gray, 0, by - 0.68, 0));
+    for (const s of [-1, 1]) {
+      const hand = mitt(s * 1.1, by + 0.02, 0.12);
       body.add(hand);
       parts.hands.push(hand);
     }
-    const ring = mesh(new THREE.TorusGeometry(0.4, 0.055, 16, 64), M.glow, 0, by - 0.8, 0);
+    const ring = mesh(new THREE.TorusGeometry(0.4, 0.055, 16, 64), M.glow, 0, by - 0.86, 0);
     ring.rotation.x = Math.PI / 2;
     ring.castShadow = false;
     const disc = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({
       map: radialTexture([[0, 'rgba(182,242,58,0.75)'], [0.35, 'rgba(182,242,58,0.25)'], [1, 'rgba(182,242,58,0)']]),
       transparent: true, depthWrite: false, toneMapped: false }));
     disc.rotation.x = -Math.PI / 2;
-    disc.position.y = by - 0.82;
+    disc.position.y = by - 0.88;
     body.add(ring, disc);
     parts.ring = ring;
-    parts.groundY = by - 1.5;
+    parts.groundY = by - 1.6;
   }
   parts.top = hoodie ? 1.95 : 1.66;
 
